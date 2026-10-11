@@ -9,43 +9,48 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Response;
+use App\Services\ContentScopeService;
 
 class UserController extends Controller
 {
     use AuthorizesPermission;
 
-    public function index(Request $request): Response
-    {
-        $this->authorizePermission('users.view');
+    public function index(
+    Request $request,
+    ContentScopeService $contentScope
+): Response {
+    $this->authorizePermission('users.view');
 
-        $search = trim($request->input('search', ''));
+    $search = trim($request->input('search', ''));
 
-        $users = User::query()
-            ->select([
-                'id',
-                'name',
-                'mobile',
-                'is_active',
-                'last_active_at',
-            ])
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($query) use ($search) {
-                    $query
-                        ->where('name', 'like', "%{$search}%")
-                        ->orWhere('mobile', 'like', "%{$search}%");
-                });
-            })
-            ->latest('id')
-            ->paginate(20)
-            ->withQueryString();
+    $query = $contentScope->usersVisibleTo($request->user())
+        ->select([
+            'id',
+            'name',
+            'mobile',
+            'is_active',
+            'last_active_at',
+        ])
+        ->when($search !== '', function ($query) use ($search) {
+            $query->where(function ($query) use ($search) {
+                $query
+                    ->where('name', 'like', "%{$search}%")
+                    ->orWhere('mobile', 'like', "%{$search}%");
+            });
+        });
 
-        return inertia('Users/Index', [
-            'users' => $users,
-            'filters' => [
-                'search' => $search,
-            ],
-        ]);
-    }
+    $users = $query
+        ->latest('id')
+        ->paginate(20)
+        ->withQueryString();
+
+    return inertia('Users/Index', [
+        'users' => $users,
+        'filters' => [
+            'search' => $search,
+        ],
+    ]);
+}
 
     public function create(): Response
     {
@@ -100,6 +105,7 @@ class UserController extends Controller
     public function show(User $user): Response
     {
         $this->authorizePermission('users.view');
+        \Illuminate\Support\Facades\Gate::authorize('view', $user);
 
         return inertia('Users/Show', [
             'user' => [
@@ -125,6 +131,7 @@ class UserController extends Controller
     public function edit(User $user): Response
     {
         $this->authorizePermission('users.edit');
+        \Illuminate\Support\Facades\Gate::authorize('view', $user);
 
         return inertia('Users/Form', [
             'user' => [
@@ -143,6 +150,7 @@ class UserController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $this->authorizePermission('users.edit');
+        \Illuminate\Support\Facades\Gate::authorize('view', $user);
 
         $currentUser = auth()->user();
 
@@ -322,6 +330,7 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         $this->authorizePermission('users.delete');
+        \Illuminate\Support\Facades\Gate::authorize('view', $user);
 
         if ($user->id === 1) {
             return back()->with([
@@ -355,13 +364,20 @@ class UserController extends Controller
         ]);
     }
 
-    public function trash(Request $request): Response
-    {
-         $this->authorizePermission('users.restore');
+    public function trash(
+        Request $request,
+        ContentScopeService $contentScope
+    ): Response {
+        $this->authorizePermission('users.restore');
 
         $search = trim($request->input('search', ''));
 
-        $users = User::onlyTrashed()
+        $query = $contentScope->applyUserScope(
+            User::onlyTrashed(),
+            $request->user()
+        );
+
+        $users = $query
             ->select([
                 'id',
                 'name',
@@ -421,6 +437,7 @@ class UserController extends Controller
     public function toggleActive(User $user): RedirectResponse
     {
         $this->authorizePermission('users.toggle-active');
+        \Illuminate\Support\Facades\Gate::authorize('view', $user);
 
         if ($user->id === 1) {
             return back()->with([
@@ -518,5 +535,30 @@ class UserController extends Controller
                 'id',
                 'name',
             ]);
+    }
+
+    public function applyUserScope(
+        Builder $query,
+        User $actor
+    ): Builder {
+        if ((int) $actor->getKey() === 1) {
+            return $query;
+        }
+
+        if ($actor->user_id === null) {
+            return $query->where(function (Builder $query) use ($actor) {
+                $query
+                    ->whereKey($actor->getKey())
+                    ->orWhere('user_id', $actor->getKey());
+            });
+        }
+
+        $parentId = $actor->user_id;
+
+        return $query->where(function (Builder $query) use ($parentId) {
+            $query
+                ->whereKey($parentId)
+                ->orWhere('user_id', $parentId);
+        });
     }
 }

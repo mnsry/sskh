@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Response;
+use Illuminate\Support\Facades\Log;
 
 class LoginController extends Controller
 {
@@ -128,6 +129,10 @@ class LoginController extends Controller
         }
 
         $newPassword = $this->generatePassword();
+
+        Log::info('SMS generatePassword', [
+                'newPassword' => $newPassword,
+            ]);
 
         $user->update([
             'password' => Hash::make($newPassword),
