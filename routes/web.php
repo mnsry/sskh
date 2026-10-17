@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FirebaseTokenController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\VpnBrowserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/vpn', [VpnBrowserController::class,'index',])->name('vpn.index');
+
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::post('/firebase/token', [FirebaseTokenController::class, 'store'])
