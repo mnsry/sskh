@@ -16,41 +16,41 @@ class UserController extends Controller
     use AuthorizesPermission;
 
     public function index(
-    Request $request,
-    ContentScopeService $contentScope
-): Response {
-    $this->authorizePermission('users.view');
+        Request $request,
+        ContentScopeService $contentScope
+    ): Response {
+        $this->authorizePermission('users.view');
 
-    $search = trim($request->input('search', ''));
+        $search = trim($request->input('search', ''));
 
-    $query = $contentScope->usersVisibleTo($request->user())
-        ->select([
-            'id',
-            'name',
-            'mobile',
-            'is_active',
-            'last_active_at',
-        ])
-        ->when($search !== '', function ($query) use ($search) {
-            $query->where(function ($query) use ($search) {
-                $query
-                    ->where('name', 'like', "%{$search}%")
-                    ->orWhere('mobile', 'like', "%{$search}%");
+        $query = $contentScope->usersVisibleTo($request->user())
+            ->select([
+                'id',
+                'name',
+                'mobile',
+                'is_active',
+                'last_active_at',
+            ])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('mobile', 'like', "%{$search}%");
+                });
             });
-        });
 
-    $users = $query
-        ->latest('id')
-        ->paginate(20)
-        ->withQueryString();
+        $users = $query
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
 
-    return inertia('Users/Index', [
-        'users' => $users,
-        'filters' => [
-            'search' => $search,
-        ],
-    ]);
-}
+        return inertia('Users/Index', [
+            'users' => $users,
+            'filters' => [
+                'search' => $search,
+            ],
+        ]);
+    }
 
     public function create(): Response
     {
@@ -535,30 +535,5 @@ class UserController extends Controller
                 'id',
                 'name',
             ]);
-    }
-
-    public function applyUserScope(
-        Builder $query,
-        User $actor
-    ): Builder {
-        if ((int) $actor->getKey() === 1) {
-            return $query;
-        }
-
-        if ($actor->user_id === null) {
-            return $query->where(function (Builder $query) use ($actor) {
-                $query
-                    ->whereKey($actor->getKey())
-                    ->orWhere('user_id', $actor->getKey());
-            });
-        }
-
-        $parentId = $actor->user_id;
-
-        return $query->where(function (Builder $query) use ($parentId) {
-            $query
-                ->whereKey($parentId)
-                ->orWhere('user_id', $parentId);
-        });
     }
 }

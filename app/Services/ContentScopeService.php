@@ -43,4 +43,29 @@ class ContentScopeService
             ->whereKey($target->getKey())
             ->exists();
     }
+
+    public function applyUserScope(
+        Builder $query,
+        User $actor
+    ): Builder {
+        if ((int) $actor->getKey() === 1) {
+            return $query;
+        }
+
+        if ($actor->user_id === null) {
+            return $query->where(function (Builder $query) use ($actor) {
+                $query
+                    ->whereKey($actor->getKey())
+                    ->orWhere('user_id', $actor->getKey());
+            });
+        }
+
+        $parentId = $actor->user_id;
+
+        return $query->where(function (Builder $query) use ($parentId) {
+            $query
+                ->whereKey($parentId)
+                ->orWhere('user_id', $parentId);
+        });
+    }
 }
