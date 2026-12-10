@@ -66,7 +66,7 @@ class Service extends Model
     {
         return $this->belongsToMany(
             Skill::class,
-            'service_skills',
+            'service_skill',
             'service_id',
             'skill_id'
         )->withTimestamps();
