@@ -4,6 +4,7 @@ namespace App\Models\Analytics;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Recommendation extends Model
 {
@@ -43,5 +44,10 @@ class Recommendation extends Model
     public function prediction(): BelongsTo
     {
         return $this->belongsTo(Prediction::class);
+    }
+
+    public function target(): MorphTo
+    {
+        return $this->morphTo('target', 'target_type', 'target_id');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models\Analytics;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Prediction extends Model
 {
@@ -46,5 +47,10 @@ class Prediction extends Model
     public function recommendations(): HasMany
     {
         return $this->hasMany(Recommendation::class);
+    }
+
+    public function target(): MorphTo
+    {
+        return $this->morphTo('target', 'target_type', 'target_id');
     }
 }

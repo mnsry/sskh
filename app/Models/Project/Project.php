@@ -84,4 +84,34 @@ class Project extends Model
     {
         return $this->hasMany(ProjectTask::class, 'project_id');
     }
+
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(ProjectMilestone::class, 'project_id');
+    }
+
+    public function issues(): HasMany
+    {
+        return $this->hasMany(ProjectIssue::class, 'project_id');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ProjectDocument::class, 'project_id');
+    }
+
+    public function drawings(): HasMany
+    {
+        return $this->hasMany(Drawing::class, 'project_id');
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ProjectPhoto::class, 'project_id');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ProjectReport::class, 'project_id');
+    }
 }

@@ -66,4 +66,24 @@ class ProjectRequest extends Model
     {
         return $this->hasMany(RequestService::class, 'project_request_id');
     }
+
+    public function locations(): HasMany
+    {
+        return $this->hasMany(ProjectLocation::class, 'project_request_id');
+    }
+
+    public function requirements(): HasMany
+    {
+        return $this->hasMany(ProjectRequirement::class, 'project_request_id');
+    }
+
+    public function answers(): HasMany
+    {
+        return $this->hasMany(RequestAnswer::class, 'project_request_id');
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(RequestAttachment::class, 'project_request_id');
+    }
 }
