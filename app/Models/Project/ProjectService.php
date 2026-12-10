@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Module06;
+namespace App\Models\Project;
 
 use App\Models\Project\Project;
 use App\Models\Sales\ContractItem;

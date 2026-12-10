@@ -8,6 +8,7 @@ use App\Models\Support\MaintenanceRecord;
 use App\Models\Support\Warranty;
 use App\Models\Inventory\Product;
 use App\Models\Inventory\ProductBrand;
+use App\Models\Services\EquipmentType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
