@@ -5,8 +5,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FirebaseTokenController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\VpnBrowserController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -17,12 +15,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/vpn', [VpnBrowserController::class,'index',])->name('vpn.index');
-
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::post('/firebase/token', [FirebaseTokenController::class, 'store'])
-    ->name('firebase.token');
+        ->name('firebase.token');
 
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 
@@ -33,7 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/users/{user}/force-destroy', [UserController::class, 'forceDestroy'])
         ->withTrashed()->name('users.forceDestroy');
     Route::patch('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])
-    ->name('users.toggleActive');
+        ->name('users.toggleActive');
     Route::resource('users', UserController::class);
 
     // Roles
