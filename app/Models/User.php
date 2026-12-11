@@ -67,8 +67,8 @@ class User extends Authenticatable
     public function assignedFollowUps(): HasMany { return $this->hasMany(\App\Models\CRM\FollowUp::class, 'assigned_to'); }
     public function createdFollowUps(): HasMany { return $this->hasMany(\App\Models\CRM\FollowUp::class, 'created_by'); }
     public function notes(): HasMany { return $this->hasMany(\App\Models\CRM\Note::class, 'user_id'); }
-    public function submittedCustomerFeedback(): HasMany { return $this->hasMany(\App\Models\Support\CustomerFeedback::class, 'submitted_by'); }
-    public function submittedCustomerSatisfactions(): HasMany { return $this->hasMany(\App\Models\Support\CustomerSatisfaction::class, 'submitted_by'); }
+    public function submittedCustomerFeedback(): HasMany { return $this->hasMany(\App\Models\CRM\CustomerFeedback::class, 'submitted_by'); }
+    public function submittedCustomerSatisfactions(): HasMany { return $this->hasMany(\App\Models\CRM\CustomerSatisfaction::class, 'submitted_by'); }
 
     // Project requests
     public function reviewedProjectRequests(): HasMany { return $this->hasMany(\App\Models\ProjectRequests\ProjectRequest::class, 'reviewed_by'); }
