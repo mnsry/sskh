@@ -6,6 +6,7 @@ use App\Http\Controllers\FirebaseTokenController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SmsGatewayWebhookController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/', [LoginController::class, 'show'])->name('login');
@@ -14,6 +15,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password', [LoginController::class, 'forgotSend'])->name('password.forgot.send');
 });
 
+Route::post('/sms-gateway/incoming', [SmsGatewayWebhookController::class, 'receive'])
+    ->name('sms-gateway.incoming');
+    
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
