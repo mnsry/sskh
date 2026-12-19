@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SmsGatewayWebhookController;
 
 Route::middleware('guest')->group(function () {
-    Route::get('/', [LoginController::class, 'show'])->name('login');
+    Route::get('/', [DashboardController::class, 'home'])->name('home');
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.store');
     Route::get('/forgot-password', [LoginController::class, 'forgot'])->name('password.forgot');
     Route::post('/forgot-password', [LoginController::class, 'forgotSend'])->name('password.forgot.send');
