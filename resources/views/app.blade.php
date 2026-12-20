@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title inertia>منصوری</title>
+    <title inertia>MANSORY SMART | مهندس برق و نرم‌افزار</title>
+    <meta name="description" content="مسعود منصوری، مهندس برق و نرم‌افزار؛ فعال در زمینه برق صنعتی، اتوماسیون صنعتی، برنامه‌نویسی PLC و HMI، طراحی سیستم‌های هوشمند و توسعه نرم‌افزارهای صنعتی.">
+    <meta name="robots" content="index, follow">
 
     <meta name="author" content="مسعود منصوری">
     <meta property="og:type" content="website">

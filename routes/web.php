@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FirebaseTokenController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SmsGatewayWebhookController;
 
@@ -18,7 +19,8 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/sms-gateway/incoming', [SmsGatewayWebhookController::class, 'receive'])
     ->name('sms-gateway.incoming');
-    
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
