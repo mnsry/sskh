@@ -1,9 +1,9 @@
 import '../css/app.css';
 import { setupPush } from './firebase-notification';
-import { createApp, h } from 'vue';
+import { createSSRApp, h } from 'vue';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import {can,canAny,canAll,} from '@/Helpers/permissions';
+import { can, canAny, canAll } from '@/Helpers/permissions';
 
 createInertiaApp({
     resolve: (name) =>
@@ -13,7 +13,7 @@ createInertiaApp({
         ),
 
     setup({ el, App, props, plugin }) {
-        const app = createApp({
+        const app = createSSRApp({
             render: () => h(App, props),
         });
 
@@ -24,12 +24,10 @@ createInertiaApp({
         app.use(plugin);
         app.mount(el);
 
-        // بارگذاری اول (مثلاً بعد از رفرش)
         if (props.initialPage.props.auth?.user) {
             setupPush();
         }
 
-        // بعد از هر ناوبری Inertia (مثل لاگین بدون رفرش)
         router.on('navigate', (event) => {
             if (event.detail.page.props.auth?.user) {
                 setupPush();
